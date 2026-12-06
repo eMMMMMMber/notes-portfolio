@@ -1,44 +1,4 @@
 {
-  "musicUrl": "https://youtube.com/playlist?list=PLWYa3fYWWicg&si=9HqlhysB0EITOZTK",
-  "tracks": [
-    {
-      "file": "uploads/music/goldberg-var01.mp3"
-    },
-    {
-      "file": "uploads/music/goldberg-var04.mp3"
-    },
-    {
-      "file": "uploads/music/goldberg-var05.mp3"
-    },
-    {
-      "file": "uploads/music/goldberg-var07.mp3"
-    },
-    {
-      "file": "uploads/music/goldberg-var08.mp3"
-    },
-    {
-      "file": "uploads/music/goldberg-var11.mp3"
-    },
-    {
-      "file": "uploads/music/goldberg-var14.mp3"
-    },
-    {
-      "file": "uploads/music/goldberg-var16.mp3"
-    },
-    {
-      "file": "uploads/music/goldberg-var17.mp3"
-    },
-    {
-      "file": "uploads/music/goldberg-var20.mp3"
-    },
-    {
-      "file": "uploads/music/goldberg-var23.mp3"
-    },
-    {
-      "file": "uploads/music/goldberg-var26.mp3"
-    },
-    {
-      "file": "uploads/music/goldberg-var29.mp3"
-    }
-  ]
+  "musicUrl": "",
+  "tracks": []
 }
