@@ -1,3 +1,29 @@
 {
-  "musicUrl": "https://youtube.com/playlist?list=PLWYa3fYWWicg&si=9HqlhysB0EITOZTK"
+  "musicUrl": "https://youtube.com/playlist?list=PLWYa3fYWWicg&si=9HqlhysB0EITOZTK",
+  "tracks": [
+    {
+      "file": "uploads/music/goldberg-aria.mp3"
+    },
+    {
+      "file": "uploads/music/goldberg-var03.mp3"
+    },
+    {
+      "file": "uploads/music/goldberg-var13.mp3"
+    },
+    {
+      "file": "uploads/music/goldberg-var15.mp3"
+    },
+    {
+      "file": "uploads/music/goldberg-var16.mp3"
+    },
+    {
+      "file": "uploads/music/goldberg-var21.mp3"
+    },
+    {
+      "file": "uploads/music/goldberg-var24.mp3"
+    },
+    {
+      "file": "uploads/music/goldberg-var25.mp3"
+    }
+  ]
 }
