@@ -187,7 +187,12 @@
 
   <main id="site-tab">
     <div class="editor" style="max-width:560px">
-      <label>배경음악 링크 (YouTube 영상/재생목록 또는 Spotify 링크)</label>
+      <label>배경음악 파일 (mp3 등)</label>
+      <div class="list-editor" id="s-tracks"></div>
+      <div style="margin-top:.5rem"><input type="file" id="s-track-upload" accept="audio/*" /></div>
+      <small class="hint">직접 만든 곡이나 저작권 프리 음원만 올려주세요. 파일이 하나라도 있으면 아래 링크보다 우선해서 광고 없이 랜덤 순서로 반복 재생돼요. 곡당 20MB 이하를 권장해요. 목록에서 삭제해도 파일은 저장소에 남아요. 올린 뒤 꼭 아래 '저장'을 눌러야 반영돼요.</small>
+
+      <label style="margin-top:1.6rem">배경음악 링크 (음악 파일이 없을 때만 사용 — YouTube 영상/재생목록 또는 Spotify 링크)</label>
       <input id="s-music-url" placeholder="https://www.youtube.com/watch?v=..." />
       <small class="hint">배경화면 우측 '뮤직(♬)' 아이콘이 재생할 링크예요. 유튜브 링크는 반복 재생되고, Spotify 링크는 Spotify에 로그인한 방문자만 전곡 재생되며 로그인하지 않으면 30초 미리듣기로 재생돼요.</small>
       <div class="editor-actions">
@@ -364,7 +369,51 @@ async function loadAll(){
 
 function renderSiteEditor(){
   $("#s-music-url").value = siteData.musicUrl || "";
+  renderTracksEditor();
 }
+
+function renderTracksEditor(){
+  const box = $("#s-tracks");
+  const tracks = siteData.tracks || [];
+  if (!tracks.length){ box.innerHTML = `<small class="hint">업로드한 음악 없음 (지금은 아래 링크로 재생 중)</small>`; return; }
+  box.innerHTML = tracks.map((t, i) => `
+    <div class="list-editor-row">
+      <div class="fields">
+        <small class="hint" style="word-break:break-all">${t.file}</small>
+        <audio controls preload="none" style="width:100%" src="https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${t.file}"></audio>
+      </div>
+      <button type="button" data-track-remove="${i}">삭제</button>
+    </div>
+  `).join("");
+  $$('[data-track-remove]', box).forEach((btn) => btn.addEventListener("click", () => {
+    tracks.splice(Number(btn.dataset.trackRemove), 1);
+    renderTracksEditor();
+  }));
+}
+
+$("#s-track-upload").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 25 * 1024 * 1024){
+    toast("파일이 너무 커요 (25MB 이하로 줄여주세요)");
+    e.target.value = "";
+    return;
+  }
+  toast("음악 업로드 중... (잠시만요)");
+  try {
+    const b64 = await fileToBase64(file);
+    const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-]/g, "_")}`;
+    const path = `uploads/music/${safeName}`;
+    await ghPutBinaryFile(path, b64, `배경음악 업로드: ${safeName}`);
+    siteData.tracks = siteData.tracks || [];
+    siteData.tracks.push({ file: path });
+    renderTracksEditor();
+    toast("업로드 완료. 아래 '저장'을 눌러 반영하세요.");
+  } catch (err) {
+    toast(err.message);
+  }
+  e.target.value = "";
+});
 
 async function saveSite(){
   siteData.musicUrl = $("#s-music-url").value.trim();

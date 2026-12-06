@@ -954,7 +954,7 @@ async function loadContent() {
   renderProfile(meData);
   renderMemoryGrid(memoriesData.items || [], memoriesData.hint);
 
-  initMusicWidget(siteData.musicUrl);
+  initMusicWidget(siteData.musicUrl, siteData.tracks);
 }
 
 let wordTooltipEl = null;
@@ -1062,8 +1062,57 @@ function initSpotifyWidget(icon, uri) {
   });
 }
 
-function initMusicWidget(musicUrl) {
+function initAudioWidget(icon, tracks) {
+  const audio = new Audio();
+  audio.preload = "none";
+  let order = [];
+  let pos = 0;
+  let errorStreak = 0;
+
+  function shuffleOrder() {
+    order = tracks.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    pos = 0;
+  }
+  function loadCurrent() {
+    audio.src = tracks[order[pos]].file;
+  }
+  function next() {
+    pos++;
+    if (pos >= order.length) shuffleOrder();
+    loadCurrent();
+    audio.play().catch(() => {});
+  }
+
+  shuffleOrder();
+  loadCurrent();
+
+  audio.addEventListener("play", () => icon.classList.add("playing"));
+  audio.addEventListener("pause", () => icon.classList.remove("playing"));
+  audio.addEventListener("playing", () => { errorStreak = 0; });
+  audio.addEventListener("ended", next);
+  audio.addEventListener("error", () => {
+    errorStreak++;
+    icon.classList.remove("playing");
+    if (errorStreak < tracks.length) next();
+  });
+
+  icon.addEventListener("click", () => {
+    if (audio.paused) audio.play().catch(() => {});
+    else audio.pause();
+  });
+}
+
+function initMusicWidget(musicUrl, tracks) {
   const icon = document.getElementById("music-icon");
+  const usableTracks = (tracks || []).filter((t) => t && t.file);
+  if (icon && usableTracks.length) {
+    initAudioWidget(icon, usableTracks);
+    return;
+  }
   const spotifyUri = musicUrl && spotifyUriFromUrl(musicUrl);
   if (icon && spotifyUri) {
     initSpotifyWidget(icon, spotifyUri);
